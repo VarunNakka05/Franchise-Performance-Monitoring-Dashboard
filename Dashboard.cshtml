@@ -1,0 +1,190 @@
+@model Franchise
+@{
+    ViewData["Title"] = "Franchise Dashboard";
+    var latestMetric = Model?.Metrics.OrderByDescending(m => m.DateRecorded).FirstOrDefault();
+    
+    // Summary Calculations
+    var todaySales = Model?.Metrics.Where(m => m.DateRecorded.Date == DateTime.Today).Sum(m => m.Sales) ?? 0;
+    var totalYearlyRevenue = Model?.Metrics.Where(m => m.DateRecorded.Year == DateTime.Now.Year).Sum(m => m.Revenue) ?? 0;
+    
+    // Quality % from Business Owner
+     double qualityPercent = Model?.ScoreRecord?.Score ?? Model?.QualityScore ?? 0;
+    
+    // Stock Status
+    var stockCount = latestMetric?.Stock ?? 0;
+    var minStock = latestMetric?.MinStockLevel ?? 0;
+}
+
+<style>
+    .card-custom { border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+    .card-custom:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.12); }
+    .metric-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+    .bg-gradient-primary { background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); }
+    .bg-gradient-success { background: linear-gradient(135deg, #198754 0%, #146c43 100%); }
+    .bg-gradient-warning { background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%); }
+    .bg-gradient-info { background: linear-gradient(135deg, #0dcaf0 0%, #0bacce 100%); }
+    .progress { border-radius: 10px; background-color: #f0f0f0; }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row align-items-center mb-4">
+        <div class="col">
+            <h2 class="fw-bold mb-0">Welcome, @(Model?.Owner?.Username ?? "Owner")</h2>
+            <p class="text-muted mb-0"><i class="fas fa-map-marker-alt me-1 text-primary"></i> @Model?.Name - @Model?.Location</p>
+        </div>
+        <div class="col-auto">
+            <a href="@Url.Action("Reports")" class="btn btn-primary rounded-pill px-4">
+                <i class="fas fa-file-alt me-2"></i> View Reports
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Today's Sales -->
+        <div class="col-md-3">
+            <div class="card card-custom p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="metric-icon bg-primary text-white me-3">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <span class="text-muted fw-medium">Today's Sales</span>
+                </div>
+                <h3 class="fw-bold mb-1">₹@todaySales.ToString("N0")</h3>
+                <div class="small text-success"><i class="fas fa-arrow-up me-1"></i> Real-time tracking</div>
+            </div>
+        </div>
+
+        <!-- Yearly Revenue -->
+        <div class="col-md-3">
+            <div class="card card-custom p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="metric-icon bg-success text-white me-3">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <span class="text-muted fw-medium">Yearly Revenue</span>
+                </div>
+                <h3 class="fw-bold mb-1">₹@totalYearlyRevenue.ToString("N0")</h3>
+                <div class="small text-muted">@DateTime.Now.Year Fiscal Year</div>
+            </div>
+        </div>
+
+        <!-- Stock Status -->
+        <div class="col-md-3">
+            <div class="card card-custom p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="metric-icon bg-warning text-white me-3">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <span class="text-muted fw-medium">Current Stock</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-end mb-2">
+                    <h3 class="fw-bold mb-0">@stockCount</h3>
+                    <span class="small text-muted">Min: @minStock</span>
+                </div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar @(stockCount <= minStock ? "bg-danger" : "bg-warning")" 
+                         role="progressbar" style="width: @(stockCount > 0 ? 100 : 0)%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quality % -->
+        <div class="col-md-3">
+            <div class="card card-custom p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="metric-icon bg-info text-white me-3">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <span class="text-muted fw-medium">Quality Index</span>
+                </div>
+                <h3 class="fw-bold mb-1">@qualityPercent.ToString("F1")%</h3>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-info" role="progressbar" style="width: @qualityPercent%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sales Trend Chart -->
+        <div class="col-lg-8">
+            <div class="card card-custom p-4 h-100">
+                <h5 class="fw-bold mb-4">Monthly Sales Trend</h5>
+                <div style="height: 350px;">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity / Info -->
+        <div class="col-lg-4">
+            <div class="card card-custom p-4 h-100">
+                <h5 class="fw-bold mb-4">Franchise Status</h5>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0 border-0 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted small">Operating Status</span>
+                            <span class="badge rounded-pill bg-success-soft text-success">Online</span>
+                        </div>
+                    </li>
+                    <li class="list-group-item px-0 border-0 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted small">Owner Rating</span>
+                            <div class="text-warning small">
+                                @for(int i=1; i<=5; i++) {
+                                    <i class="@(i <= Math.Round(latestMetric?.Rating ?? 0) ? "fas" : "far") fa-star"></i>
+                                }
+                            </div>
+                        </div>
+                    </li>
+                    <li class="list-group-item px-0 border-0">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted small">Business Unit</span>
+                            <span class="fw-medium">@(Model?.Business?.Name ?? "N/A")</span>
+                        </div>
+                    </li>
+                </ul>
+                <div class="mt-auto pt-4">
+                    <div class="bg-light p-3 rounded-3 text-center">
+                        <p class="small text-muted mb-0">Last updated: @(latestMetric?.DateRecorded.ToString("MMM dd, HH:mm") ?? "Never")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-success-soft { background-color: rgba(25, 135, 84, 0.1); }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var ctx = document.getElementById('salesChart').getContext('2d');
+            var salesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [@Html.Raw(ViewBag.SalesLabels)],
+                    datasets: [{
+                        label: 'Monthly Sales (₹)',
+                        data: [@ViewBag.SalesData],
+                        backgroundColor: '#0d6efd',
+                        borderRadius: 8,
+                        barThickness: 30
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f0f0f0', drawBorder: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,71 @@
+@model Business
+@{
+    ViewData["Title"] = "Quality Score Management";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>Quality Score Management</h2>
+            <p class="text-muted">Assign and update quality scores for your franchises.</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="list-group" id="list-tab" role="tablist">
+                @foreach (var franchise in Model.Franchises)
+                {
+                    <a class="list-group-item list-group-item-action @(Model.Franchises.First() == franchise ? "active" : "")" 
+                       id="list-@franchise.Id-list" data-bs-toggle="list" href="#list-@franchise.Id" role="tab">
+                        <strong>@franchise.Name</strong> <br>
+                        <small><i class="fas fa-user"></i> @(franchise.Owner?.Username ?? "Unknown")</small>
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="tab-content" id="nav-tabContent">
+                @foreach (var franchise in Model.Franchises)
+                {
+                    <div class="tab-pane fade @(Model.Franchises.First() == franchise ? "show active" : "")" id="list-@franchise.Id" role="tabpanel">
+                        <div class="card card-custom p-4">
+                            <h4>@franchise.Name</h4>
+                            <p class="text-muted"><i class="fas fa-map-marker-alt"></i> @franchise.Location</p>
+                            <p><strong>Owner:</strong> @(franchise.Owner?.Username ?? "Unknown")</p>
+                            <hr>
+                            
+                            <form asp-action="UpdateQuality" method="post">
+                                <input type="hidden" name="franchiseId" value="@franchise.Id" />
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Current Quality Score (0-100)</label>
+                                    <div class="input-group">
+                                        <input type="number" name="score" class="form-control" value="@(franchise.ScoreRecord?.Score ?? franchise.QualityScore)" min="0" max="100" step="0.1" required />
+                                        <button class="btn btn-primary" type="submit">Update Score</button>
+                                    </div>
+                                    <div class="form-text">This score will be visible on the Franchise Owner's dashboard.</div>
+                                </div>
+                            </form>
+                            
+                            <div class="mt-3">
+                                <label>Current Status:</label>
+                                <div class="progress" style="height: 25px;">
+                                    @{
+                                        var currentScore = franchise.ScoreRecord?.Score ?? franchise.QualityScore;
+                                    }
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: @currentScore%;" aria-valuenow="@currentScore" aria-valuemin="0" aria-valuemax="100">@currentScore%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

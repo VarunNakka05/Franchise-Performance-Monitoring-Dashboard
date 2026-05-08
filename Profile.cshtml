@@ -1,0 +1,63 @@
+@model User
+@{
+    ViewData["Title"] = "Franchise Profile";
+    var franchise = ViewBag.Franchise as Franchise;
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card card-custom p-4 text-center">
+                <img src="https://ui-avatars.com/api/?name=@Model.Username&size=128" class="rounded-circle mb-3" alt="Profile">
+                <h4>@Model.Username</h4>
+                <p class="text-muted">@Model.Role</p>
+                <hr>
+                <div class="text-start">
+                    <p><strong><i class="fas fa-envelope me-2"></i> Email:</strong> @Model.Email</p>
+                    <p><strong><i class="fas fa-phone me-2"></i> Contact:</strong> @(string.IsNullOrEmpty(Model.Contact) ? "N/A" : Model.Contact)</p>
+                    <p><strong><i class="fas fa-calendar me-2"></i> Joined:</strong> @Model.CreatedAt.ToShortDateString()</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card card-custom p-4">
+                <h4>Franchise Details</h4>
+                @if (franchise != null)
+                {
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 30%">Franchise Name</th>
+                            <td>@franchise.Name</td>
+                        </tr>
+                        <tr>
+                            <th>Location</th>
+                            <td>@franchise.Location</td>
+                        </tr>
+                        <tr>
+                            <th>Parent Business</th>
+                            <td>@franchise.Business?.Name <span class="badge bg-secondary">@franchise.Business?.Type</span></td>
+                        </tr>
+                        <tr>
+                            <th>Status</th>
+                            <td>
+                                @if (franchise.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Inactive</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-warning">No franchise linked to this account yet.</div>
+                    <a href="@Url.Action("Dashboard")" class="btn btn-primary">Setup Franchise</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

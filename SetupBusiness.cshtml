@@ -1,0 +1,20 @@
+@model Business
+@{
+    ViewData["Title"] = "Setup Business";
+}
+<div class="container">
+    <div class="card card-custom p-4">
+        <h3>Setup Your Business</h3>
+        <form asp-action="CreateBusiness" method="post">
+            <div class="mb-3">
+                <label class="form-label">Business Name</label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Business Type</label>
+                <input asp-for="Type" class="form-control" required placeholder="e.g. Fast Food, Retail" />
+            </div>
+            <button type="submit" class="btn btn-primary">Create Business</button>
+        </form>
+    </div>
+</div>

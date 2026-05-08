@@ -1,0 +1,80 @@
+@model User
+@{
+    ViewData["Title"] = "Register";
+    Layout = "_Layout";
+}
+
+<div class="auth-container">
+    <div class="auth-card" style="max-width: 550px;">
+        <h3 class="auth-title">Create Account</h3>
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        <form method="post" asp-action="Register">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Username</label>
+                    <input asp-for="Username" class="form-control" required placeholder="Choose username" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email</label>
+                    <input asp-for="Email" type="email" class="form-control" required placeholder="name@example.com" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Role</label>
+                <select asp-for="Role" class="form-select form-control" required>
+                    <option value="">Select Role...</option>
+                    <option value="Business Owner">Business Owner</option>
+                    <option value="Franchise Owner">Franchise Owner</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Contact</label>
+                <input asp-for="Contact" class="form-control" placeholder="Phone number" />
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Password</label>
+                    <div class="input-group">
+                        <input type="password" name="password" id="password" class="form-control" required placeholder="Password" style="border-right: none;" />
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password', 'toggleIcon')" style="border-left: none; border-color: #e0e0e0; background: #f9f9f9;">
+                            <i class="fas fa-eye" id="toggleIcon" style="color: #7f8c8d;"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Confirm Password</label>
+                    <div class="input-group">
+                        <input type="password" name="confirmPassword" id="confirmPassword" class="form-control" required placeholder="Confirm" style="border-right: none;" />
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword', 'toggleIconConfirm')" style="border-left: none; border-color: #e0e0e0; background: #f9f9f9;">
+                            <i class="fas fa-eye" id="toggleIconConfirm" style="color: #7f8c8d;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mt-2">Register</button>
+        </form>
+        <div class="text-center mt-4">
+            <span style="color: #7f8c8d;">Already have an account?</span>
+            <a href="@Url.Action("Login")" style="color: var(--primary-color); font-weight: 500; text-decoration: none;">Login here</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(inputId, iconId) {
+        var passwordInput = document.getElementById(inputId);
+        var icon = document.getElementById(iconId);
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        } else {
+            passwordInput.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        }
+    }
+</script>
